@@ -49,7 +49,7 @@ function closeSearch() {
   document.body.style.overflow = '';
 }
 
-function updateSelection() {
+function updateSelection(shouldScroll = false) {
   const items = searchResults?.querySelectorAll('.search-result') || [];
   if (!items.length) return;
   
@@ -59,7 +59,7 @@ function updateSelection() {
   items.forEach((item, idx) => {
     const isSelected = idx === selectedIndex;
     item.classList.toggle('is-selected', isSelected);
-    if (isSelected) {
+    if (isSelected && shouldScroll) {
       item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
   });
@@ -98,7 +98,7 @@ function renderSearch(query = '') {
     item.addEventListener('mouseenter', () => {
       const idx = parseInt(item.getAttribute('data-index') || '0', 10);
       selectedIndex = idx;
-      updateSelection();
+      updateSelection(false);
     });
   });
 }
@@ -155,14 +155,14 @@ document.addEventListener('keydown', (event) => {
     const items = searchResults?.querySelectorAll('.search-result') || [];
     if (items.length) {
       selectedIndex = (selectedIndex + 1) % items.length;
-      updateSelection();
+      updateSelection(true);
     }
   } else if (event.key === 'ArrowUp') {
     event.preventDefault();
     const items = searchResults?.querySelectorAll('.search-result') || [];
     if (items.length) {
       selectedIndex = (selectedIndex - 1 + items.length) % items.length;
-      updateSelection();
+      updateSelection(true);
     }
   } else if (event.key === 'Enter') {
     const items = searchResults?.querySelectorAll('.search-result') || [];

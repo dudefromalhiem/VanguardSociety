@@ -488,37 +488,35 @@ main { position: relative; z-index: 1; }
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: flex;
+  display: none;
   align-items: flex-start;
   justify-content: center;
   padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
-  padding-top: max(10vh, 2rem);
-  background: rgba(4, 6, 10, 0.72);
+  padding-top: max(10vh, 2.5rem);
+  background: rgba(4, 6, 10, 0.75);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal[aria-hidden="false"] {
+  display: flex;
   opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
 }
 
 .modal-dialog {
   width: min(650px, 100%);
+  max-height: min(75vh, 560px);
   max-height: min(75dvh, 560px);
   display: flex;
   flex-direction: column;
-  background: rgba(14, 18, 26, 0.88);
-  border: 1px solid rgba(212, 163, 89, 0.22);
+  background: rgba(14, 18, 26, 0.94);
+  border: 1px solid rgba(212, 163, 89, 0.25);
   border-radius: 16px;
-  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.85),
-              0 0 0 1px rgba(255, 255, 255, 0.06),
-              inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.88),
+              0 0 0 1px rgba(255, 255, 255, 0.08),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
   overflow: hidden;
   transform: scale(0.96) translateY(-10px);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -533,9 +531,10 @@ main { position: relative; z-index: 1; }
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.85rem 1.1rem;
+  padding: 0.9rem 1.1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.02);
+  flex-shrink: 0;
 }
 
 .spotlight-icon {
@@ -607,16 +606,17 @@ main { position: relative; z-index: 1; }
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Results Container */
+/* Results Container - Scrollable Flexbox Child */
 .search-results {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0; /* Essential for flexbox scrolling */
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.6rem;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
   -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
 }
 
 .search-results::-webkit-scrollbar {
