@@ -9,7 +9,7 @@ const searchResults = document.querySelector('[data-search-results]');
 const actionForm = document.querySelector('[data-action-form]');
 
 const siteIndex = [
-  { type: 'Page', name: 'Home', href: 'vanguard.html', desc: 'Landing page with current brief, featured event, and key routes.' },
+  { type: 'Page', name: 'Home', href: 'index.html', desc: 'Landing page for the society and its core links.' },
   { type: 'Page', name: 'About', href: 'about.html', desc: 'Story, mission, recognition, timeline, and downloads.' },
   { type: 'Page', name: 'Wings', href: 'wings.html', desc: 'Leadership Wing and Technical Wing overview.' },
   { type: 'Page', name: 'Events', href: 'events.html', desc: 'Upcoming events, timeline, registration, and calendar.' },
@@ -56,7 +56,7 @@ function renderSearch(query = '') {
 }
 
 function markActiveNav() {
-  const currentPath = window.location.pathname.split('/').pop() || 'vanguard.html';
+  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
   document.querySelectorAll('[data-nav-link]').forEach((link) => {
     const target = (link.getAttribute('href') || '').replace(/^\.\//, '');
     const active = target === currentPath;
