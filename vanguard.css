@@ -609,7 +609,9 @@ main { position: relative; z-index: 1; }
 /* Results Container - Scrollable Flexbox Child */
 .search-results {
   flex: 1 1 auto;
-  min-height: 0; /* Essential for flexbox scrolling */
+  min-height: 0;
+  max-height: min(60vh, 400px);
+  max-height: min(60dvh, 400px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.6rem;
