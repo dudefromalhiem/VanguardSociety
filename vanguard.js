@@ -29,11 +29,18 @@ function updateNav() {
   nav.classList.toggle('is-compact', window.scrollY > 18);
 }
 
+let selectedIndex = 0;
+let currentMatches = [];
+
 function openSearch() {
   if (!searchModal) return;
   searchModal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  if (searchInput) searchInput.focus();
+  if (searchInput) {
+    searchInput.value = '';
+    renderSearch('');
+    setTimeout(() => searchInput.focus(), 50);
+  }
 }
 
 function closeSearch() {
@@ -42,17 +49,58 @@ function closeSearch() {
   document.body.style.overflow = '';
 }
 
+function updateSelection() {
+  const items = searchResults?.querySelectorAll('.search-result') || [];
+  if (!items.length) return;
+  
+  if (selectedIndex < 0) selectedIndex = 0;
+  if (selectedIndex >= items.length) selectedIndex = items.length - 1;
+
+  items.forEach((item, idx) => {
+    const isSelected = idx === selectedIndex;
+    item.classList.toggle('is-selected', isSelected);
+    if (isSelected) {
+      item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  });
+}
+
 function renderSearch(query = '') {
   if (!searchResults) return;
   const value = query.trim().toLowerCase();
-  const matches = siteIndex.filter((item) => !value || `${item.type} ${item.name} ${item.desc}`.toLowerCase().includes(value));
-  searchResults.innerHTML = matches.map((item) => `
-    <a class="search-result" href="${item.href}">
-      <div class="type">${item.type}</div>
-      <div class="name">${item.name}</div>
-      <div class="desc">${item.desc}</div>
+  currentMatches = siteIndex.filter((item) => !value || `${item.type} ${item.name} ${item.desc}`.toLowerCase().includes(value));
+  
+  selectedIndex = 0;
+
+  if (currentMatches.length === 0) {
+    searchResults.innerHTML = `
+      <div class="search-empty">
+        <div class="title">No results found</div>
+        <div class="sub">Try searching for pages, events, or resources.</div>
+      </div>
+    `;
+    return;
+  }
+
+  searchResults.innerHTML = currentMatches.map((item, idx) => `
+    <a class="search-result ${idx === 0 ? 'is-selected' : ''}" href="${item.href}" data-index="${idx}">
+      <span class="type">${item.type}</span>
+      <div class="content-wrapper">
+        <div class="name">${item.name}</div>
+        <div class="desc">${item.desc}</div>
+      </div>
+      <span class="action-hint">Jump to ↵</span>
     </a>
-  `).join('') || '<div class="search-result"><div class="type">No results</div><div class="name">Try another keyword</div><div class="desc">Search pages, sections, or actions.</div></div>';
+  `).join('');
+
+  const items = searchResults.querySelectorAll('.search-result');
+  items.forEach((item) => {
+    item.addEventListener('mouseenter', () => {
+      const idx = parseInt(item.getAttribute('data-index') || '0', 10);
+      selectedIndex = idx;
+      updateSelection();
+    });
+  });
 }
 
 function markActiveNav() {
@@ -84,12 +132,46 @@ searchModal?.addEventListener('click', (event) => {
 });
 searchInput?.addEventListener('input', (event) => renderSearch(event.target.value));
 document.addEventListener('keydown', (event) => {
+  const isSearchOpen = searchModal && searchModal.getAttribute('aria-hidden') === 'false';
   const shortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+
   if (shortcut) {
     event.preventDefault();
-    openSearch();
+    if (isSearchOpen) {
+      closeSearch();
+    } else {
+      openSearch();
+    }
+    return;
   }
-  if (event.key === 'Escape') closeSearch();
+
+  if (!isSearchOpen) return;
+
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeSearch();
+  } else if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    const items = searchResults?.querySelectorAll('.search-result') || [];
+    if (items.length) {
+      selectedIndex = (selectedIndex + 1) % items.length;
+      updateSelection();
+    }
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    const items = searchResults?.querySelectorAll('.search-result') || [];
+    if (items.length) {
+      selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+      updateSelection();
+    }
+  } else if (event.key === 'Enter') {
+    const items = searchResults?.querySelectorAll('.search-result') || [];
+    if (items[selectedIndex]) {
+      event.preventDefault();
+      const href = items[selectedIndex].getAttribute('href');
+      if (href) window.location.href = href;
+    }
+  }
 });
 
 actionForm?.addEventListener('submit', (event) => {
